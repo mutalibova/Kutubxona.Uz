@@ -1,67 +1,77 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <title>Kutubxona</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Kutubxona.uz</title>
+
     <style>
-        body, html {
-            margin: 0; padding: 0;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #f97316; /* Orange rang */
-            color: white;
-            font-family: sans-serif;
-            flex-direction: column;
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-12px) rotate(-2deg); }
         }
-        .logo {
-            font-size: 48px;
-            font-weight: bold;
-            margin-bottom: 20px;
+
+        @keyframes progress {
+            from { width: 0; }
+            to { width: 100%; }
         }
-        .loader {
-            border: 5px solid white;
-            border-top: 5px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
+
+        @keyframes appear {
+            from { opacity: 0; transform: scale(.9); }
+            to { opacity: 1; transform: scale(1); }
         }
-        @keyframes spin {
-            0% { transform: rotate(0deg);}
-            100% { transform: rotate(360deg);}
-        }
+
+        .float { animation: float 3s ease-in-out infinite; }
+        .progress { animation: progress 3s linear forwards; }
+        .appear { animation: appear 1s ease-out; }
     </style>
 </head>
-<body>
-    <div class="text-lg sm:text-xl font-bold text-orange-500 truncate">
 
-        <svg width="350" height="50" viewBox="0 0 560 90" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="bookGradSoft" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#FDBA74" />
-              <stop offset="100%" stop-color="#FB923C" />
-            </linearGradient>
-          </defs>
-          <g transform="translate(10,15)">
-            <path d="M10 15 C30 5, 60 5, 80 15 V60 C60 50, 30 50, 10 60 Z" fill="url(#bookGradSoft)" />
-            <path d="M80 15 C100 5, 130 5, 150 15 V60 C130 50, 100 50, 80 60 Z" fill="url(#bookGradSoft)"
-              opacity="0.85" />
-            <line x1="80" y1="15" x2="80" y2="60" stroke="#ffffff" stroke-width="2.5" />
-          </g> <text x="190" y="55" font-family="Poppins, Arial, sans-serif" font-size="36" font-weight="600"
-            fill="white" letter-spacing="1"> kutubxona<tspan fill="##ffd8b6">.uz</tspan> </text>
-        </svg>
-      </div>
-    <div class="loader"></div>
+<body class="min-h-screen flex items-center justify-center overflow-hidden
+             bg-gradient-to-br from-orange-400 via-orange-600 to-orange-950 text-white">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-96 h-96 bg-orange-200/20 rounded-full blur-3xl -top-40 -left-32"></div>
+        <div class="absolute w-96 h-96 bg-white/10 rounded-full blur-3xl -bottom-40 -right-32"></div>
+        <div class="absolute inset-0 opacity-[0.06]"
+             style="background-image: radial-gradient white 1px, transparent 1px); background-size: 28px 28px;"></div>
+    </div>
+
+    <main class="relative z-10 flex flex-col items-center appear">
+
+        <div class="float">
+            <svg viewBox="0 0 120 105" class="w-28 sm:w-36 drop-shadow-2xl">
+                <path d="M10 15 Q35 3 60 20 V90 Q35 72 10 85Z"
+                      fill="#fff7ed"/>
+                <path d="M110 15 Q85 3 60 20 V90 Q85 72 110 85Z"
+                      fill="#fed7aa"/>
+                <path d="M60 20V90" stroke="#ea580c" stroke-width="2"/>
+                <path d="M20 30 Q40 20 50 33 M70 33 Q85 20 100 30"
+                      stroke="#fb923c" stroke-width="2.5" fill="none"
+                      stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <h1 class="mt-5 text-4xl sm:text-6xl font-black tracking-tight
+                   drop-shadow-xl">
+            kutubxona<span class="text-orange-200">.uz</span>
+        </h1>
+
+        <div class="w-52 sm:w-64 mt-12">
+            <div class="h-1.5 bg-white/20 rounded-full overflow-hidden">
+                <div class="progress h-full bg-white rounded-full shadow-[0_0_15px_white]"></div>
+            </div>
+        </div>
+
+    </main>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            setTimeout(function() {
-                // 3 sekunddan keyin home page ga yo‘naltirish
-                window.location.href = "{% url 'home' %}";
-            }, 3000);
-        });
+        setTimeout(() => {
+            window.location.href = "{% url 'home' %}";
+        }, 3000);
     </script>
+
 </body>
 </html>

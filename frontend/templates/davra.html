@@ -1,223 +1,771 @@
 {% extends 'base.html' %}
-
-
 {% load static %}
+
 {% block content %}
 
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
+<div class="min-h-screen bg-[#f7f7f8] py-[30px] text-[#242424] font-['Inter',sans-serif] max-[520px]:pt-5">
+  <div class="w-[94%] max-w-[1180px] mx-auto">
+     <nav
+        class="w-full fixed top-0 left-0 bg-white/95 backdrop-blur-sm shadow-md px-4 py-3 flex items-center justify-between z-50">
 
-<body class="bg-gradient-to-br from-orange-100 via-white to-orange-200 
-dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 
-min-h-screen flex flex-col transition-colors duration-500">
+        <div class="text-lg sm:text-xl font-bold text-orange-500 truncate">
+            <a href="{% url 'home' %}">
 
+                <svg width="350" height="50" viewBox="0 0 560 90" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bookGradSoft" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FDBA74" />
+                            <stop offset="100%" stop-color="#FB923C" />
+                        </linearGradient>
+                    </defs>
+                    <g transform="translate(10,15)">
+                        <path d="M10 15 C30 5, 60 5, 80 15 V60 C60 50, 30 50, 10 60 Z" fill="url(#bookGradSoft)" />
+                        <path d="M80 15 C100 5, 130 5, 150 15 V60 C130 50, 100 50, 80 60 Z" fill="url(#bookGradSoft)"
+                            opacity="0.85" />
+                        <line x1="80" y1="15" x2="80" y2="60" stroke="#ffffff" stroke-width="2.5" />
+                    </g> <text x="190" y="55" font-family="Poppins, Arial, sans-serif" font-size="36" font-weight="600"
+                        fill="orange" letter-spacing="1"> kutubxona<tspan fill="#FDBA74">.uz</tspan> </text>
+                </svg>
+            </a>
+        </div>
 
-<!-- HEADER -->
-<header class="p-5 flex justify-between items-center bg-white/70 backdrop-blur-xl shadow-lg dark:bg-gray-900/70">
-  <h1 class="text-2xl font-extrabold text-orange-500"> Daily Plan</h1>
+      
 
-  <div class="flex items-center gap-4">
-    <div id="clock" class="text-sm font-semibold"></div>
-    
-  </div>
-</header>
+    </nav>
+    <!-- HEADER -->
+    <header class="flex justify-between items-center gap-[18px] mt-[80px] mb-[26px] max-[520px]:items-start max-[520px]:flex-col">
+      <div>
+        <h1 class="m-0 mb-[7px] text-[29px] font-extrabold tracking-[-1px] max-[520px]:text-2xl">
+          Kunlik kitob rejasi
+        </h1>
+        <p class="m-0 text-[#858585] text-[13px]">
+          O‘qish maqsadlaringizni belgilang va natijangizni kuzating.
+        </p>
+      </div>
 
-<!-- ADD FORM -->
-<section class="p-5">
-  <div class="bg-white/80 dark:bg-gray-800 backdrop-blur-xl rounded-3xl shadow-2xl p-5 border border-orange-200">
+      <div id="todayDate"
+        class="px-[18px] py-[13px] rounded-[14px] bg-[#f47721] text-white text-[13px] font-bold shadow-[0_7px_18px_#f4772130]">
+        Bugungi sana
+      </div>
+    </header>
 
-    <div class="grid md:grid-cols-5 gap-3">
-      <input id="bookName" placeholder="Kitob nomi"
-        class="px-3 py-2 rounded-xl border focus:ring-2 focus:ring-orange-400 outline-none dark:bg-gray-700">
+    <!-- STATISTIKA -->
+    <section class="grid grid-cols-4 gap-[14px] mb-5 max-[850px]:grid-cols-2">
+      <div class="relative overflow-hidden p-[19px] border border-[#ededed] rounded-[17px] bg-white max-[520px]:p-[15px]">
+        <div class="absolute -right-[18px] -top-[22px] w-[76px] h-[76px] rounded-full bg-[#fff0e4]"></div>
+        <div class="relative z-10 mb-3 text-[#858585] text-xs font-semibold">Jami kitob rejalari</div>
+        <div id="totalTasks" class="relative z-10 text-[28px] font-extrabold max-[520px]:text-[23px]">0</div>
+        <div class="mt-[5px] text-[#a0a0a0] text-[11px]">Qo‘shilgan rejalar</div>
+      </div>
 
-      <input id="pages" type="number" placeholder="Varaq"
-        class="px-3 py-2 rounded-xl border focus:ring-2 focus:ring-orange-400 outline-none dark:bg-gray-700">
+      <div class="relative overflow-hidden p-[19px] border border-[#ededed] rounded-[17px] bg-white max-[520px]:p-[15px]">
+        <div class="absolute -right-[18px] -top-[22px] w-[76px] h-[76px] rounded-full bg-[#fff0e4]"></div>
+        <div class="relative z-10 mb-3 text-[#858585] text-xs font-semibold">Bajarilgan</div>
+        <div id="completedTasks" class="relative z-10 text-[28px] font-extrabold text-[#f47721] max-[520px]:text-[23px]">0</div>
+        <div class="mt-[5px] text-[#a0a0a0] text-[11px]">Yakunlangan rejalar</div>
+      </div>
 
-      <input id="hours" type="number" step="0.5" placeholder="Soat"
-        class="px-3 py-2 rounded-xl border focus:ring-2 focus:ring-orange-400 outline-none dark:bg-gray-700">
+      <div class="relative overflow-hidden p-[19px] border border-[#ededed] rounded-[17px] bg-white max-[520px]:p-[15px]">
+        <div class="absolute -right-[18px] -top-[22px] w-[76px] h-[76px] rounded-full bg-[#fff0e4]"></div>
+        <div class="relative z-10 mb-3 text-[#858585] text-xs font-semibold">Kutilmoqda</div>
+        <div id="pendingTasks" class="relative z-10 text-[28px] font-extrabold max-[520px]:text-[23px]">0</div>
+        <div class="mt-[5px] text-[#a0a0a0] text-[11px]">Bajarilishi kerak</div>
+      </div>
 
-      <select id="time"
-        class="px-3 py-2 rounded-xl border focus:ring-2 focus:ring-orange-400 outline-none dark:bg-gray-700">
-        <option>Ertalab</option>
-        <option>Kechqurun</option>
-        <option>Bo‘sh vaqtda</option>
-      </select>
+      <div class="relative overflow-hidden p-[19px] border border-[#ededed] rounded-[17px] bg-white max-[520px]:p-[15px]">
+        <div class="absolute -right-[18px] -top-[22px] w-[76px] h-[76px] rounded-full bg-[#fff0e4]"></div>
+        <div class="relative z-10 mb-3 text-[#858585] text-xs font-semibold">Umumiy progress</div>
+        <div id="progressPercent" class="relative z-10 text-[28px] font-extrabold text-[#f47721] max-[520px]:text-[23px]">0%</div>
+        <div class="mt-[5px] text-[#a0a0a0] text-[11px]">Bajarilgan rejalar ulushi</div>
+      </div>
+    </section>
 
-      <button onclick="addTask()"
-        class="bg-gradient-to-r h-[40px] from-orange-400 to-orange-500 text-white rounded-xl font-semibold hover:scale-105 transition">
-        Qo‘shish
-      </button>
+    <!-- ASOSIY QISM -->
+    <div class="grid grid-cols-[.9fr_1.5fr] gap-[19px] items-start max-[850px]:grid-cols-1">
+
+      <!-- YANGI VAZIFA -->
+      <section class="min-w-0 p-[22px] border border-[#ededed] border-t-4 border-t-[#f47721] rounded-[19px] bg-white max-[520px]:p-[17px]">
+        <h2 id="formTitle" class="m-0 text-[17px] font-extrabold">
+          Yangi vazifa qo‘shish
+        </h2>
+
+        <p class="mt-[7px] mb-[18px] text-[#858585] text-xs leading-relaxed">
+          Kitob o‘qish rejangizni kiriting.
+        </p>
+
+        <div class="mb-[18px] p-[14px] rounded-[13px] bg-[#fff0e4]">
+          <strong class="block mb-[5px] text-[#df6414] text-[13px]">
+            Bugungi kitob rejangiz
+          </strong>
+          <span class="text-[#956b4d] text-[11px] leading-relaxed">
+            O‘qish maqsadingizni belgilang va unga erishing.
+          </span>
+        </div>
+
+        <form id="taskForm">
+
+          <div class="mb-[15px]">
+            <label for="taskName" class="block mb-2 text-xs font-bold">
+              Kitob nomi
+            </label>
+            <input
+              class="block w-full min-w-0 px-[13px] py-3 border border-[#e9e9e9] rounded-[11px] outline-none bg-[#fcfcfc] text-[13px] focus:border-[#f47721] focus:bg-white focus:ring-[3px] focus:ring-[#f4772115]"
+              id="taskName"
+              type="text"
+              placeholder="Masalan: O‘tkan kunlar"
+              maxlength="100"
+              required
+            >
+          </div>
+
+          <div class="mb-[15px]">
+            <label for="taskPages" class="block mb-2 text-xs font-bold">
+              Necha bet o‘qiysiz?
+            </label>
+            <input
+              class="block w-full min-w-0 px-[13px] py-3 border border-[#e9e9e9] rounded-[11px] outline-none bg-[#fcfcfc] text-[13px] focus:border-[#f47721] focus:bg-white focus:ring-[3px] focus:ring-[#f4772115]"
+              id="taskPages"
+              type="number"
+              min="1"
+              max="10000"
+              step="1"
+              placeholder="Masalan: 20"
+              required
+            >
+          </div>
+
+          <div class="mb-[15px]">
+            <label class="block mb-2 text-xs font-bold">
+              Qancha vaqt o‘qiysiz?
+            </label>
+
+            <div class="grid grid-cols-2 gap-[10px]">
+              <input
+                class="block w-full min-w-0 px-[13px] py-3 border border-[#e9e9e9] rounded-[11px] outline-none bg-[#fcfcfc] text-[13px] focus:border-[#f47721] focus:bg-white"
+                id="taskHours"
+                type="number"
+                min="0"
+                max="24"
+                step="1"
+                value="0"
+                placeholder="Soat"
+                aria-label="Soat"
+              >
+
+              <input
+                class="block w-full min-w-0 px-[13px] py-3 border border-[#e9e9e9] rounded-[11px] outline-none bg-[#fcfcfc] text-[13px] focus:border-[#f47721] focus:bg-white"
+                id="taskMinutes"
+                type="number"
+                min="0"
+                max="59"
+                step="1"
+                value="30"
+                placeholder="Daqiqa"
+                aria-label="Daqiqa"
+              >
+            </div>
+
+            <div class="mt-[6px] text-[#858585] text-[10px]">
+              Masalan: 1 soat 30 daqiqa
+            </div>
+          </div>
+
+          <div class="mb-[15px]">
+            <label for="taskWhen" class="block mb-2 text-xs font-bold">
+              Qachon o‘qiysiz?
+            </label>
+
+            <select
+              class="block w-full min-w-0 px-[13px] py-3 border border-[#e9e9e9] rounded-[11px] outline-none bg-[#fcfcfc] text-[13px] focus:border-[#f47721] focus:bg-white"
+              id="taskWhen"
+              required
+            >
+              <option value="Ertalab">Ertalab</option>
+              <option value="Kunduzi">Kunduzi</option>
+              <option value="Kechqurun">Kechqurun</option>
+              <option value="Bo‘sh vaqtimda">Bo‘sh vaqtimda</option>
+            </select>
+          </div>
+
+          <button
+            class="w-full p-[14px] border-0 rounded-xl bg-[#f47721] text-white text-[13px] font-extrabold cursor-pointer transition hover:bg-[#df6414] hover:-translate-y-px"
+            type="submit"
+            id="submitBtn"
+          >
+            + Kitob rejasini qo‘shish
+          </button>
+
+          <button
+            class="hidden w-full mt-[9px] p-3 border border-[#ededed] rounded-xl bg-white text-[#777] font-bold cursor-pointer"
+            type="button"
+            id="cancelEdit"
+          >
+            Bekor qilish
+          </button>
+
+        </form>
+      </section>
+
+      <!-- VAZIFALAR RO‘YXATI -->
+      <section class="min-w-0 min-h-[400px] p-[22px] border border-[#ededed] rounded-[19px] bg-white max-[520px]:p-[17px]">
+
+        <div class="flex justify-between items-start gap-3 mb-[17px]">
+          <div>
+            <h2 class="m-0 text-[17px] font-extrabold">
+              Vazifalar to‘plami
+            </h2>
+            <p class="mt-[7px] mb-0 text-[#858585] text-xs">
+              Kitob rejalaringizni shu yerdan boshqaring.
+            </p>
+          </div>
+
+          <span
+            id="taskCountBadge"
+            class="px-[11px] py-[7px] rounded-[20px] bg-[#fff0e4] text-[#df6414] text-[11px] font-extrabold whitespace-nowrap"
+          >
+            0 ta reja
+          </span>
+        </div>
+
+        <input
+          type="search"
+          class="w-full mb-3 px-[14px] py-3 border border-[#ededed] rounded-[11px] outline-none text-xs focus:border-[#f47721]"
+          id="searchTask"
+          placeholder="Kitob nomini qidirish..."
+        >
+
+        <div class="flex flex-wrap gap-[7px] mb-4">
+          <button type="button" data-filter="all"
+            class="filter-btn px-3 py-2 border border-[#f47721] rounded-[9px] bg-[#f47721] text-white text-[11px] font-bold cursor-pointer">
+            Barchasi
+          </button>
+
+          <button type="button" data-filter="pending"
+            class="filter-btn px-3 py-2 border border-[#ededed] rounded-[9px] bg-white text-[#777] text-[11px] font-bold cursor-pointer">
+            Bajarilmagan
+          </button>
+
+          <button type="button" data-filter="completed"
+            class="filter-btn px-3 py-2 border border-[#ededed] rounded-[9px] bg-white text-[#777] text-[11px] font-bold cursor-pointer">
+            Bajarilgan
+          </button>
+        </div>
+
+        <div id="taskList" class="flex flex-col gap-[10px]"></div>
+
+        <div class="mt-[19px]">
+          <div class="flex justify-between gap-[10px] mb-[9px] text-xs font-bold">
+            <span>Kunlik bajarilish</span>
+            <span id="progressLabel">0%</span>
+          </div>
+
+          <div class="h-[9px] overflow-hidden rounded-[20px] bg-[#f0f0f0]">
+            <div
+              id="progressBar"
+              class="w-0 h-full rounded-[20px] bg-gradient-to-r from-[#f47721] to-[#ffad68] transition-all duration-300"
+            ></div>
+          </div>
+        </div>
+
+      </section>
     </div>
 
-  </div>
-</section>
+    <!-- GRAFIKLAR -->
+    <section class="grid grid-cols-[1fr_1.5fr] gap-[19px] mt-[19px] max-[850px]:grid-cols-1">
 
-<!-- TASK LIST -->
-<section class="flex-1 p-5 space-y-4" id="taskList"></section>
+      <div class="min-w-0 p-[22px] border border-[#ededed] rounded-[19px] bg-white max-[520px]:p-[17px]">
+        <h3 class="m-0 mb-[5px] text-[15px] font-extrabold">
+          Umumiy progress
+        </h3>
 
-<!-- STATISTICS -->
-<section class="p-5">
-  <div class="bg-white/80 dark:bg-gray-800 backdrop-blur-xl rounded-3xl shadow-2xl p-6 border border-orange-200">
+        <p class="m-0 mb-[15px] text-[#858585] text-[11px]">
+          Bajarilgan va qolgan kitob rejalari.
+        </p>
 
-    <div class="grid grid-cols-4 gap-4 text-center">
-
-      <div>
-        <div id="total" class="text-xl font-bold text-orange-600">0</div>
-        <div class="text-xs">Jami</div>
-      </div>
-
-      <div>
-        <div id="done" class="text-xl font-bold text-orange-600">0</div>
-        <div class="text-xs">Bajarildi</div>
-      </div>
-
-      <div>
-        <div id="totalPages" class="text-xl font-bold text-orange-600">0</div>
-        <div class="text-xs">Varoq</div>
-      </div>
-
-      <div>
-        <div id="percent" class="text-xl font-bold text-orange-600">0%</div>
-        <div class="text-xs">Progress</div>
-      </div>
-
-    </div>
-
-    <!-- CIRCLE -->
-    <div class="flex justify-center mt-6">
-      <div class="relative w-28 h-28">
-        <svg class="w-28 h-28 transform -rotate-90">
-          <circle cx="56" cy="56" r="50" stroke="#eee" stroke-width="8" fill="none"/>
-          <circle id="circleProgress"
-            cx="56" cy="56" r="50"
-            stroke="orange"
-            stroke-width="8"
-            fill="none"
-            stroke-dasharray="314"
-            stroke-dashoffset="314"
-            stroke-linecap="round"/>
-        </svg>
-        <div id="circleText"
-          class="absolute inset-0 flex items-center justify-center text-lg font-bold text-orange-600">
-          0%
+        <div class="relative w-full h-[230px]">
+          <canvas id="progressChart"></canvas>
         </div>
       </div>
+
+      <div class="min-w-0 p-[22px] border border-[#ededed] rounded-[19px] bg-white max-[520px]:p-[17px]">
+        <h3 class="m-0 mb-[5px] text-[15px] font-extrabold">
+          Vaqt taqsimoti
+        </h3>
+
+        <p class="m-0 mb-[15px] text-[#858585] text-[11px]">
+          Qaysi vaqtda qancha o‘qish rejalashtirilgan.
+        </p>
+
+        <div class="relative w-full h-[230px]">
+          <canvas id="timeChart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <div class="mt-6 text-[#aaa] text-[11px] text-center">
+      Har kuni oz-ozdan o‘qing. Natija albatta bo‘ladi.
     </div>
 
   </div>
-</section>
+</div>
 
 <script>
+(() => {
+  "use strict";
 
-// LOCAL STORAGE INIT
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-let lastDate = localStorage.getItem("lastDate");
+  const STORAGE_KEY = "dailyBookPlanTasksV6";
+  const $ = id => document.getElementById(id);
 
-// AUTO RESET AT 00:00
-const today = new Date().toDateString();
-if(lastDate !== today){
-  tasks = [];
-  localStorage.setItem("tasks",JSON.stringify(tasks));
-  localStorage.setItem("lastDate",today);
-}
+  const form = $("taskForm");
+  const taskName = $("taskName");
+  const taskPages = $("taskPages");
+  const taskHours = $("taskHours");
+  const taskMinutes = $("taskMinutes");
+  const taskWhen = $("taskWhen");
+  const taskList = $("taskList");
+  const searchInput = $("searchTask");
 
-// CLOCK
-function updateClock(){
-  const now = new Date();
-  clock.innerText =
-    now.getHours().toString().padStart(2,'0') + ":" +
-    now.getMinutes().toString().padStart(2,'0') + ":" +
-    now.getSeconds().toString().padStart(2,'0');
-}
-setInterval(updateClock,1000);
-updateClock();
+  let tasks = [];
+  let editingId = null;
+  let activeFilter = "all";
+  let progressChart = null;
+  let timeChart = null;
 
+  function loadTasks() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      tasks = Array.isArray(stored)
+        ? stored.filter(task => task && task.id !== undefined && typeof task.name === "string")
+        : [];
+    } catch (error) {
+      tasks = [];
+    }
+  }
 
-// ADD TASK
-function addTask(){
-  if(!bookName.value || !pages.value || !hours.value) return;
+  function saveTasks() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (error) {
+      alert("Brauzer xotirasiga saqlash imkoni bo‘lmadi.");
+    }
+  }
 
-  tasks.push({
-    name:bookName.value,
-    pages:parseInt(pages.value),
-    hours:hours.value,
-    time:time.value,
-    done:false
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function totalMinutes(task) {
+    return Math.max(0, Number(task.hours || 0) * 60 + Number(task.minutes || 0));
+  }
+
+  function formatTime(minutes) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+
+    if (h && m) return `${h} soat ${m} daqiqa`;
+    if (h) return `${h} soat`;
+    return `${m} daqiqa`;
+  }
+
+  function getProgress() {
+    if (!tasks.length) return 0;
+    const completed = tasks.filter(task => task.completed).length;
+    return Math.round((completed / tasks.length) * 100);
+  }
+
+  function updateStats() {
+    const total = tasks.length;
+    const completed = tasks.filter(task => task.completed).length;
+    const pending = total - completed;
+    const percent = getProgress();
+
+    $("totalTasks").textContent = total;
+    $("completedTasks").textContent = completed;
+    $("pendingTasks").textContent = pending;
+    $("progressPercent").textContent = percent + "%";
+    $("progressLabel").textContent = percent + "%";
+    $("progressBar").style.width = percent + "%";
+    $("taskCountBadge").textContent = total + " ta reja";
+  }
+
+  function visibleTasks() {
+    const query = searchInput.value.trim().toLocaleLowerCase();
+
+    return tasks.filter(task => {
+      const matchesSearch = task.name.toLocaleLowerCase().includes(query);
+
+      const matchesFilter =
+        activeFilter === "all" ||
+        (activeFilter === "completed" && task.completed) ||
+        (activeFilter === "pending" && !task.completed);
+
+      return matchesSearch && matchesFilter;
+    });
+  }
+
+  function renderTasks() {
+    const shown = visibleTasks();
+
+    if (!shown.length) {
+      taskList.innerHTML = `
+        <div class="p-10 text-center border border-dashed border-[#e6e6e6] rounded-[14px]">
+          <strong class="block mb-[7px] text-sm">
+            ${tasks.length ? "Mos kitob rejasi topilmadi" : "Hozircha kitob rejasi yo‘q"}
+          </strong>
+          <span class="text-[#858585] text-xs">
+            ${tasks.length
+              ? "Qidiruv yoki filtrni o‘zgartirib ko‘ring."
+              : "Chap tomondagi forma orqali birinchi rejangizni qo‘shing."}
+          </span>
+        </div>
+      `;
+      return;
+    }
+
+    taskList.innerHTML = shown.map(task => `
+      <article class="task-item flex items-center gap-3 p-[14px] border border-[#ededed] rounded-[14px] bg-white transition hover:border-[#f6b17f] hover:bg-[#fffdfa] max-[520px]:flex-wrap ${task.completed ? "completed" : ""}">
+
+        <input
+          class="task-check w-5 h-5 shrink-0 accent-[#f47721] cursor-pointer"
+          type="checkbox"
+          data-action="toggle"
+          data-id="${escapeHTML(task.id)}"
+          ${task.completed ? "checked" : ""}
+          aria-label="Bajarilgan deb belgilash"
+        >
+
+        <div class="task-info flex-1 min-w-0">
+          <div class="task-name text-[13px] font-bold break-words ${task.completed ? "text-[#aaa] line-through" : ""}">
+            ${escapeHTML(task.name)}
+          </div>
+
+          <div class="flex flex-wrap gap-2 mt-[6px] text-[#858585] text-[10px]">
+            <span class="px-[7px] py-[3px] rounded-[5px] bg-[#fff0e4] text-[#df6414] font-bold">
+              ${Number(task.pages) || 0} bet
+            </span>
+
+            <span>${escapeHTML(formatTime(totalMinutes(task)))}</span>
+
+            <span class="px-[7px] py-[3px] rounded-[5px] bg-[#f4f4f4] text-[#666]">
+              ${escapeHTML(task.when || "Ertalab")}
+            </span>
+          </div>
+        </div>
+
+        <div class="task-actions flex shrink-0 gap-[6px] max-[520px]:w-full max-[520px]:pl-8">
+          <button
+            class="px-[9px] py-[7px] border border-[#ededed] rounded-lg bg-white text-[#777] text-[10px] font-bold cursor-pointer hover:border-[#f47721] hover:text-[#f47721]"
+            type="button"
+            data-action="edit"
+            data-id="${escapeHTML(task.id)}"
+          >
+            Tahrirlash
+          </button>
+
+          <button
+            class="px-[9px] py-[7px] border border-[#ededed] rounded-lg bg-white text-[#777] text-[10px] font-bold cursor-pointer hover:border-[#e34c4c] hover:text-[#e34c4c]"
+            type="button"
+            data-action="delete"
+            data-id="${escapeHTML(task.id)}"
+          >
+            O‘chirish
+          </button>
+        </div>
+
+      </article>
+    `).join("");
+  }
+
+  function updateCharts() {
+    if (typeof Chart === "undefined") {
+      console.error("Chart.js yuklanmadi. Internetni tekshiring.");
+      return;
+    }
+
+    const completed = tasks.filter(task => task.completed).length;
+    const pending = tasks.length - completed;
+
+    if (progressChart) progressChart.destroy();
+
+    progressChart = new Chart($("progressChart"), {
+      type: "doughnut",
+      data: {
+        labels: ["Bajarilgan", "Qolgan"],
+        datasets: [{
+          data: tasks.length ? [completed, pending] : [0, 1],
+          backgroundColor: ["#f47721", "#eeeeee"],
+          borderWidth: 0,
+          hoverOffset: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "72%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true,
+              padding: 18,
+              font: { family: "Inter", size: 11 }
+            }
+          }
+        }
+      }
+    });
+
+    const periods = ["Ertalab", "Kunduzi", "Kechqurun", "Bo‘sh vaqtimda"];
+
+    const timeValues = periods.map(period =>
+      tasks
+        .filter(task => (task.when || "Ertalab") === period)
+        .reduce((sum, task) => sum + totalMinutes(task), 0)
+    );
+
+    if (timeChart) timeChart.destroy();
+
+    timeChart = new Chart($("timeChart"), {
+      type: "bar",
+      data: {
+        labels: periods,
+        datasets: [{
+          label: "Daqiqa",
+          data: timeValues,
+          backgroundColor: ["#f47721", "#ff9a50", "#ffc08f", "#ffdfc5"],
+          borderRadius: 8,
+          maxBarThickness: 48
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: context => formatTime(Number(context.raw))
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            title: { display: true, text: "Daqiqa" },
+            grid: { color: "#f1f1f1" }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  function render() {
+    updateStats();
+    renderTasks();
+    updateCharts();
+  }
+
+  function resetForm() {
+    form.reset();
+
+    taskWhen.value = "Ertalab";
+    taskHours.value = "0";
+    taskMinutes.value = "30";
+
+    editingId = null;
+
+    $("formTitle").textContent = "Yangi vazifa qo‘shish";
+    $("submitBtn").textContent = "+ Kitob rejasini qo‘shish";
+    $("cancelEdit").classList.add("hidden");
+  }
+
+  function validNumber(input, min, max) {
+    const value = Number(input.value);
+    return Number.isInteger(value) && value >= min && value <= max;
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = taskName.value.trim();
+    const pages = Number(taskPages.value);
+    const hours = Number(taskHours.value || 0);
+    const minutes = Number(taskMinutes.value || 0);
+    const when = taskWhen.value;
+
+    if (!name) {
+      taskName.focus();
+      return;
+    }
+
+    if (!Number.isInteger(pages) || pages < 1 || pages > 10000) {
+      alert("Betlar sonini 1 dan 10000 gacha kiriting.");
+      taskPages.focus();
+      return;
+    }
+
+    if (!validNumber(taskHours, 0, 24)) {
+      alert("Soat 0 dan 24 gacha bo‘lishi kerak.");
+      taskHours.focus();
+      return;
+    }
+
+    if (!validNumber(taskMinutes, 0, 59)) {
+      alert("Daqiqa 0 dan 59 gacha bo‘lishi kerak.");
+      taskMinutes.focus();
+      return;
+    }
+
+    if (hours === 0 && minutes === 0) {
+      alert("O‘qish vaqtini kiriting.");
+      taskMinutes.focus();
+      return;
+    }
+
+    if (editingId !== null) {
+      const task = tasks.find(item => String(item.id) === String(editingId));
+
+      if (task) {
+        Object.assign(task, { name, pages, hours, minutes, when });
+      }
+    } else {
+      tasks.unshift({
+        id: (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : String(Date.now()) + Math.random(),
+        name,
+        pages,
+        hours,
+        minutes,
+        when,
+        completed: false
+      });
+    }
+
+    saveTasks();
+    resetForm();
+    render();
   });
 
-  save();
-  render();
+  $("cancelEdit").addEventListener("click", resetForm);
 
-  bookName.value="";
-  pages.value="";
-  hours.value="";
-}
+  taskList.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
 
-// SAVE
-function save(){
-  localStorage.setItem("tasks",JSON.stringify(tasks));
-}
+    const id = button.dataset.id;
+    const task = tasks.find(item => String(item.id) === String(id));
 
-// RENDER
-function render(){
-  taskList.innerHTML="";
-  tasks.forEach((task,index)=>{
-    const div = document.createElement("div");
-    div.className="bg-white/80 dark:bg-gray-800 backdrop-blur-xl rounded-3xl shadow-xl p-4 flex items-start gap-4 border border-orange-200 transition hover:scale-[1.02]";
+    if (!task) return;
 
-    div.innerHTML=`
-      <input type="checkbox" ${task.done?"checked":""} 
-        onchange="toggleDone(${index})"
-        class="w-6 h-6 accent-orange-500 mt-1">
-      <div class="flex-1">
-        <h3 class="font-bold">${task.name}</h3>
-        <div class="text-sm mt-1">
-          ${task.pages} varoq • ${task.hours} soat • ${task.time}
-        </div>
-        <div class="w-full bg-gray-200 h-2 rounded-full mt-3">
-          <div class="bg-gradient-to-r from-orange-400 to-orange-500 h-2 rounded-full transition-all duration-500"
-            style="width:${task.done?100:0}%"></div>
-        </div>
-      </div>
-    `;
+    if (button.dataset.action === "edit") {
+      editingId = id;
 
-    if(task.done) div.classList.add("opacity-60","line-through");
+      taskName.value = task.name;
+      taskPages.value = task.pages;
+      taskHours.value = task.hours;
+      taskMinutes.value = task.minutes;
+      taskWhen.value = task.when || "Ertalab";
 
-    taskList.appendChild(div);
+      $("formTitle").textContent = "Kitob rejasini tahrirlash";
+      $("submitBtn").textContent = "O‘zgarishlarni saqlash";
+      $("cancelEdit").classList.remove("hidden");
+
+      document.querySelector(".form-panel").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      taskName.focus();
+    }
+
+    if (
+      button.dataset.action === "delete" &&
+      confirm("Bu kitob rejasini o‘chirmoqchimisiz?")
+    ) {
+      tasks = tasks.filter(item => String(item.id) !== String(id));
+
+      if (String(editingId) === String(id)) resetForm();
+
+      saveTasks();
+      render();
+    }
   });
 
-  updateStats();
-}
+  taskList.addEventListener("change", event => {
+    const checkbox = event.target.closest('input[data-action="toggle"]');
+    if (!checkbox) return;
 
-// TOGGLE DONE
-function toggleDone(i){
-  tasks[i].done=!tasks[i].done;
-  save();
+    const task = tasks.find(
+      item => String(item.id) === String(checkbox.dataset.id)
+    );
+
+    if (!task) return;
+
+    task.completed = checkbox.checked;
+    saveTasks();
+    render();
+  });
+
+  searchInput.addEventListener("input", renderTasks);
+
+  document.querySelectorAll(".filter-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(item => {
+        item.classList.remove(
+          "bg-[#f47721]",
+          "text-white",
+          "border-[#f47721]"
+        );
+
+        item.classList.add(
+          "bg-white",
+          "text-[#777]",
+          "border-[#ededed]"
+        );
+      });
+
+      button.classList.remove(
+        "bg-white",
+        "text-[#777]",
+        "border-[#ededed]"
+      );
+
+      button.classList.add(
+        "bg-[#f47721]",
+        "text-white",
+        "border-[#f47721]"
+      );
+
+      activeFilter = button.dataset.filter;
+      renderTasks();
+    });
+  });
+
+  $("todayDate").textContent = new Date().toLocaleDateString("uz-UZ", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  loadTasks();
   render();
-}
 
-// STATS
-function updateStats(){
-  let totalT=tasks.length;
-  let doneT=tasks.filter(t=>t.done).length;
-  let totalPg=tasks.reduce((a,b)=>a+b.pages,0);
-  let percentVal= totalT?Math.round((doneT/totalT)*100):0;
-
-  total.innerText=totalT;
-  done.innerText=doneT;
-  totalPages.innerText=totalPg;
-  percent.innerText=percentVal+"%";
-
-  const offset=314-(314*percentVal/100);
-  circleProgress.style.strokeDashoffset=offset;
-  circleText.innerText=percentVal+"%";
-}
-
-render();
-
+})();
 </script>
-
-</body>
-
-
 
 {% endblock %}
