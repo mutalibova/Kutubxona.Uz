@@ -117,3 +117,13 @@ LOGIN_REDIRECT_URL = '/admin-panel/'
 LOGOUT_REDIRECT_URL = '/admin-panel/login/'
 LOGIN_URL = '/admin-panel/login/'
 LOGIN_URL = '/admin-panel/'
+
+ALLOWED_HOSTS = [
+    "beckend-production-c45cce1d.up.railway.app",
+    "localhost",
+    "127.0.0.1",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://beckend-production-c45cce1d.up.railway.app",
+]
