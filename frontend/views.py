@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404
-from .models import Book
+from .models import Book, Kitob
 
 def splash(request):
     return render(request, 'splash.html')
@@ -37,28 +37,46 @@ def sahifam(request):
 def nav(request):
     return render(request, "nav.html")
 
+from django.shortcuts import render, get_object_or_404
+from .models import Book
+def pdf_view(request, id):
+    book = get_object_or_404(Book, id=id)
+
+    return render(request, 'kitob.html', {
+        'book': book,
+        'show_pdf': True
+    })
+
+
+from .models import Book
 
 def mutolaa(request):
-    return render(request, "mutolaa.html")
+    books = Book.objects.filter(rrating__gt=4.8)
+    return render(request, 'mutolaa.html', {'books': books})
 
+
+from django.shortcuts import render
+from .models import Kitob
 
 
 def market(request):
-    return render(request, "market.html")
+    kitoblar = Kitob.objects.filter(faol=True)
 
+    return render(request, "market.html", {
+        "kitoblar": kitoblar
+    })
 
 
 def davra(request):
     return render(request, "davra.html")
 
-
 def kitob_detail(request, id):
     book = get_object_or_404(Book, id=id)
-    return render(request, 'kitob.html', {'book': book})
 
-def pdf_view(request, id):
-    book = get_object_or_404(Book, id=id)
-    return render(request, 'pdf.html', {'book': book})
+    return render(request, 'kitob.html', {
+        'book': book
+    })
+
 
 
 

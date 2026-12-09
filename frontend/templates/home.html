@@ -4,8 +4,6 @@
 
 <body class="bg-gradient-to-b from-orange-50 to-white flex justify-center">
 
-
-
   <div class="w-full max-w-md min-h-screen pb-28">
 
     <nav
@@ -31,14 +29,15 @@
       </div>
 
       <a href="{% url 'kirish' %}">
-        <button
+        <button id="loginBtnTop"
           class="bg-orange-500 text-white px-3 py-1.5 rounded-lg font-semibold shadow hover:bg-orange-600 transition text-sm sm:text-base">
           Kirish
         </button>
       </a>
 
-    </nav>
 
+
+    </nav>
 
     <section class="px-4 mt-24">
       <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-6 rounded-3xl shadow-xl">
@@ -51,16 +50,15 @@
       </div>
     </section>
 
-
     <div class="px-4 mt-6">
       <div class="flex items-center bg-white rounded-2xl shadow-md px-4 py-3">
-        <input type="text" placeholder="Kitob nomi yoki muallif..." class="flex-1 outline-none text-sm">
-        <button class="bg-orange-500 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+        <input id="bookSearch" type="text" placeholder="Kitob nomi yoki muallif..." class="flex-1 outline-none text-sm">
+        <button id="searchBtn" type="button"
+          class="bg-orange-500 text-white px-4 py-2 rounded-xl text-sm font-semibold">
           Qidirish
         </button>
       </div>
     </div>
-
 
     <section class="px-4 mt-8">
       <h3 class="text-xl font-bold text-gray-800 mb-5">
@@ -71,43 +69,43 @@
         <div class="swiper-wrapper">
 
           <div class="swiper-slide !w-auto">
-            <button
-              class="px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
+            <button data-category="Badiiy"
+              class="categoryBtn px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
               Badiiy
             </button>
           </div>
 
           <div class="swiper-slide !w-auto">
-            <button
-              class="px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
+            <button data-category="Romantik"
+              class="categoryBtn px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
               Romantik
             </button>
           </div>
 
           <div class="swiper-slide !w-auto">
-            <button
-              class="px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
+            <button data-category="Fantastika"
+              class="categoryBtn px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
               Fantastika
             </button>
           </div>
 
           <div class="swiper-slide !w-auto">
-            <button
-              class="px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
+            <button data-category="Detektiv"
+              class="categoryBtn px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
               Detektiv
             </button>
           </div>
 
           <div class="swiper-slide !w-auto">
-            <button
-              class="px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
+            <button data-category="Tarixiy"
+              class="categoryBtn px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
               Tarixiy
             </button>
           </div>
 
           <div class="swiper-slide !w-auto">
-            <button
-              class="px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
+            <button data-category="Biznes"
+              class="categoryBtn px-6 py-3 bg-orange-100 text-orange-700 rounded-full text-base font-semibold shadow-sm active:scale-95 transition">
               Biznes
             </button>
           </div>
@@ -124,8 +122,10 @@
       <div class="grid grid-cols-2 gap-4">
         {% for book in books %}
         <a href="{% url 'kitob' book.id %}">
-          <div class="group bg-white rounded-2xl shadow-md overflow-hidden 
-        transition duration-300 hover:shadow-2xl hover:-translate-y-2 cursor-pointer">
+          <div class="bookCard group bg-white rounded-2xl shadow-md overflow-hidden 
+        transition duration-300 hover:shadow-2xl hover:-translate-y-2 cursor-pointer" data-name="{{ book.nomi|lower }}"
+            data-author="{{ book.yozuvchi|lower }}"
+            data-category="{{ book.kategoriya.nomi|default:book.kategoriya|lower }}">
 
             <div class="relative overflow-hidden">
               {% if book.ktob %}
@@ -154,32 +154,26 @@
 
                 </div>
               </div>
-              <div class="flex space-x-1 text-lg">
+
+              <div class="flex items-center gap-1 text-lg">
                 {% for i in "12345" %}
-                <span class="transition duration-200 
-                {% if forloop.counter <= book.rating %}
-                  text-orange-400
-                {% else %}
-                  text-gray-300
-                {% endif %}
-                hover:text-orange-500">
+                <span class="{% if forloop.counter <= book.rating %}text-orange-400{% else %}text-gray-300{% endif %}">
                   ★
                 </span>
                 {% endfor %}
+                <span class="text-xs text-gray-500 ml-1">{{ book.rating }}</span>
               </div>
+
             </div>
 
           </div>
         </a>
         {% endfor %}
-      </div> 
-
+      </div>
 
     </section>
 
   </div>
-
- 
 
   <script>
     document.querySelectorAll('.rating').forEach(ratingDiv => {
@@ -202,6 +196,7 @@
       });
     });
   </script>
+
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
   <script>
@@ -212,7 +207,92 @@
     });
   </script>
 
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("loginBtnTop");
+      const nick = localStorage.getItem("nickname");
 
+      if (nick) {
+        btn.innerText = nick;
+      }
+    });
+  </script>
+
+  <!-- SEARCH VA KATEGORIYA -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      const searchInput = document.getElementById("bookSearch");
+      const searchBtn = document.getElementById("searchBtn");
+      const categoryBtns = document.querySelectorAll(".categoryBtn");
+      const books = document.querySelectorAll(".bookCard");
+
+      let selectedCategory = "";
+
+      function filterBooks() {
+
+        const searchText = searchInput.value.toLowerCase().trim();
+
+        books.forEach(book => {
+
+          const name = book.dataset.name || "";
+          const author = book.dataset.author || "";
+          const category = book.dataset.category || "";
+
+          const matchesSearch =
+            name.includes(searchText) ||
+            author.includes(searchText);
+
+          const matchesCategory =
+            selectedCategory === "" ||
+            category.includes(selectedCategory.toLowerCase());
+
+          book.closest("a").style.display =
+            matchesSearch && matchesCategory ? "" : "none";
+
+        });
+      }
+
+      searchInput.addEventListener("input", filterBooks);
+
+      searchBtn.addEventListener("click", filterBooks);
+
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          filterBooks();
+        }
+      });
+
+      categoryBtns.forEach(btn => {
+
+        btn.addEventListener("click", function () {
+
+          const category = this.dataset.category;
+
+          if (selectedCategory === category) {
+            selectedCategory = "";
+          } else {
+            selectedCategory = category;
+          }
+
+          categoryBtns.forEach(button => {
+            button.classList.remove("bg-orange-500", "text-white");
+            button.classList.add("bg-orange-100", "text-orange-700");
+          });
+
+          if (selectedCategory !== "") {
+            this.classList.remove("bg-orange-100", "text-orange-700");
+            this.classList.add("bg-orange-500", "text-white");
+          }
+
+          filterBooks();
+
+        });
+
+      });
+
+    });
+  </script>
 
 </body>
 {% endblock %}

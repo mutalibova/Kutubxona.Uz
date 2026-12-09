@@ -1,5 +1,5 @@
-{% extends 'base.html' %}
 
+{% extends 'base.html' %}
 
 {% load static %}
 {% block content %}
@@ -19,76 +19,36 @@
     <div class="swiper heroSwiper rounded-3xl overflow-hidden shadow-2xl">
       <div class="swiper-wrapper">
 
+        {% for book in books|slice:":5" %}
+        <div class="swiper-slide relative">
+          {% if book.ktob %}
+          <img src="{{ book.ktob.url }}" class="w-full h-56 object-cover">
+          {% endif %}
+          <div class="absolute inset-0 bg-black/40 flex items-end p-4">
+            <div>
+              <h2 class="text-white font-bold text-lg">{{ book.nomi }}</h2>
+              <p class="text-white text-sm opacity-90">{{ book.Yozuvchi }}</p>
+            </div>
+          </div>
+        </div>
+        {% empty %}
         <div class="swiper-slide relative">
           <img src="https://picsum.photos/400/220?1" class="w-full h-56 object-cover">
           <div class="absolute inset-0 bg-black/40 flex items-end p-4">
             <div>
-              <h2 class="text-white font-bold text-lg">Atomic Habits</h2>
-              <p class="text-white text-sm opacity-90">Motivatsion bestseller</p>
+              <h2 class="text-white font-bold text-lg">Mutolaa</h2>
+              <p class="text-white text-sm opacity-90">Yangi kitoblar tez orada</p>
             </div>
           </div>
         </div>
-
-        <div class="swiper-slide relative">
-          <img src="https://picsum.photos/400/220?2" class="w-full h-56 object-cover">
-          <div class="absolute inset-0 bg-black/40 flex items-end p-4">
-            <div>
-              <h2 class="text-white font-bold text-lg">Ikigai</h2>
-              <p class="text-white text-sm opacity-90">Hayot maqsadi</p>
-            </div>
-          </div>
-        </div>
+        {% endfor %}
 
       </div>
     </div>
   </section>
 
   <!-- TAVSIYA ETILGAN -->
-  <section class="px-4 mt-10">
-    <div class="flex justify-between items-center mb-4">
-      <h2 class="text-lg font-bold text-gray-800">
-        Tavsiya etilgan
-      </h2>
-      <span class="text-sm text-orange-500 font-medium">Barchasi</span>
-    </div>
 
-    <div class="swiper bookSwiper">
-      <div class="swiper-wrapper">
-
-        <!-- BOOK CARD -->
-        <div class="swiper-slide !w-44">
-          <div class="bg-white rounded-3xl shadow-lg p-3 active:scale-95 transition">
-            
-            <div class="relative">
-              <img src="https://picsum.photos/150/200?3" class="rounded-2xl mb-3">
-              <span class="absolute top-2 right-2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full">
-                4.8 ★
-              </span>
-            </div>
-
-            <h3 class="text-sm font-semibold text-gray-800">1984</h3>
-            <p class="text-xs text-gray-500">George Orwell</p>
-          </div>
-        </div>
-
-        <div class="swiper-slide !w-44">
-          <div class="bg-white rounded-3xl shadow-lg p-3 active:scale-95 transition">
-            
-            <div class="relative">
-              <img src="https://picsum.photos/150/200?4" class="rounded-2xl mb-3">
-              <span class="absolute top-2 right-2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full">
-                4.9 ★
-              </span>
-            </div>
-
-            <h3 class="text-sm font-semibold text-gray-800">Rich Dad</h3>
-            <p class="text-xs text-gray-500">R. Kiyosaki</p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
 
   <!-- ENG MASHHUR -->
   <section class="px-4 mt-10 mb-10">
@@ -99,25 +59,24 @@
     <div class="swiper popularSwiper">
       <div class="swiper-wrapper">
 
+        {% for book in books %}
         <div class="swiper-slide !w-44">
-          <div class="bg-gradient-to-br from-white to-orange-50 rounded-3xl shadow-lg p-3 active:scale-95 transition">
-            
-            <img src="https://picsum.photos/150/200?5" class="rounded-2xl mb-3">
-            <h3 class="text-sm font-semibold text-gray-800">Alkimyogar</h3>
-            <p class="text-xs text-gray-500">Paulo Coelho</p>
+          <a href="{% url 'pdf' book.id %}">
+            <div class="bg-gradient-to-br from-white to-orange-50 rounded-3xl shadow-lg p-3 active:scale-95 transition">
 
-          </div>
+              {% if book.ktob %}
+              <img src="{{ book.ktob.url }}" class="w-full h-48 object-cover rounded-2xl mb-3">
+              {% endif %}
+
+              <h3 class="text-sm font-semibold text-gray-800 truncate">{{ book.nomi }}</h3>
+              <p class="text-xs text-gray-500 truncate">{{ book.Yozuvchi }}</p>
+
+            </div>
+          </a>
         </div>
-
-        <div class="swiper-slide !w-44">
-          <div class="bg-gradient-to-br from-white to-orange-50 rounded-3xl shadow-lg p-3 active:scale-95 transition">
-            
-            <img src="https://picsum.photos/150/200?6" class="rounded-2xl mb-3">
-            <h3 class="text-sm font-semibold text-gray-800">Sherlock Holmes</h3>
-            <p class="text-xs text-gray-500">A. Conan Doyle</p>
-
-          </div>
-        </div>
+        {% empty %}
+        <p class="text-sm text-gray-500">Hozircha mashhur kitoblar yo'q.</p>
+        {% endfor %}
 
       </div>
     </div>
@@ -145,7 +104,5 @@ new Swiper(".popularSwiper", {
 </script>
 
 </body>
-
-
 
 {% endblock %}

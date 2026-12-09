@@ -8,3 +8,4 @@ class BookAdmin(admin.ModelAdmin):
     search_fields = ('nomi', 'Yozuvchi')
     list_filter = ('kategoriya',)
 
+admin.site.register(Kitob)

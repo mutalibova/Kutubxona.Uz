@@ -66,12 +66,14 @@
             <div class="flex gap-3 justify-center">
 
                 {% if book.pdf %}
-                <a href="{% url 'pdf' book.id %}"
+                <a href="{{ book.pdf.url }}" target="_blank"
                     class="bg-gray-900 text-white px-5 py-3 rounded-xl hover:bg-orange-500 transition">
                     PDF o‘qish
                 </a>
                 {% else %}
-                <p class="text-gray-500 italic">Bu kitob uchun PDF mavjud emas.</p>
+                <p class="text-gray-500 italic">
+                    Bu kitob uchun PDF mavjud emas.
+                </p>
                 {% endif %}
 
 
