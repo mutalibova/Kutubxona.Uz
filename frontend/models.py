@@ -4,8 +4,10 @@ class Book(models.Model):
     CATEGORY_CHOICES = [
         ('Badiiy', 'Badiiy'),
         ('Romantik', 'Romantik'),
-        ('Darslik', 'Darslik'),
-        ('Tarix', 'Tarix'),
+        ('Fantastika', 'Fantastika'),
+        ('Detektiv', 'Detektiv'),
+        ('Tarixiy', 'Tarixiy'),
+        ('Biznes', 'Biznes'),
     ]
 
 

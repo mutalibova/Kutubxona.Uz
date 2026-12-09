@@ -37,7 +37,7 @@
             </div>
 
             <div class="bg-white rounded-2xl shadow-md py-4">
-                <p class="text-lg font-bold text-orange-500">12</p>
+                <p id="favoriteCount" class="text-lg font-bold text-orange-500">0</p>
                 <p class="text-xs text-gray-500">Sevimli</p>
             </div>
         </div>
@@ -52,19 +52,19 @@
 
             <button
                 class="w-full bg-white border border-orange-500 text-orange-500 py-3 rounded-2xl font-semibold shadow-sm hover:bg-orange-50 transition">
-                Sozlamalar
+                <a href="{% url 'admin_panel' %}" class="admin-button">
+                    Admin
+                </a>
             </button>
+
+
 
         </div>
 
         <!-- MENU -->
         <div class="px-6 mt-10 space-y-3">
 
-            <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm">
-                <span>Mening kitoblarim</span><span>›</span>
-            </div>
-
-            <!-- ✅ SAQLANGANLAR -->
+            <!-- SAQLANGANLAR -->
             <div onclick="openSaved()"
                 class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm cursor-pointer">
                 <span>Saqlanganlar</span><span>›</span>
@@ -180,6 +180,7 @@
         /* ---------- SAQLANGANLAR ---------- */
 
         function openSaved() {
+            loadSaved();
             savedModal.classList.remove("hidden");
             savedModal.classList.add("flex");
         }
@@ -195,22 +196,38 @@
 
             let books = JSON.parse(localStorage.getItem("savedBooks")) || [];
 
+            // Sevimli kitoblar soni
+            document.getElementById("favoriteCount").innerText = books.length;
+
             if (books.length === 0) {
                 list.innerHTML = "<p class='text-center text-gray-400'>Hozircha saqlangan kitob yo‘q</p>";
                 return;
             }
 
             books.forEach(book => {
-                list.innerHTML += `
-<div class="bg-orange-50 p-3 rounded-xl">
-📚 ${book}
-</div>
-`;
+
+                const item = document.createElement("div");
+
+                item.className = "bg-orange-50 p-3 rounded-xl flex items-center justify-between gap-2";
+
+                const name = document.createElement("span");
+                name.className = "flex-1";
+                name.textContent = "📚 " + book;
+
+                const heart = document.createElement("span");
+                heart.className = "text-red-500 text-xl";
+                heart.textContent = "♥";
+
+                item.appendChild(name);
+                item.appendChild(heart);
+
+                list.appendChild(item);
+
             });
         }
 
+        /* ---------- KITOBNI SAQLASH ---------- */
 
-        /* 🔥 boshqa sahifadan chaqirish uchun */
         function saveBook(name) {
 
             let books = JSON.parse(localStorage.getItem("savedBooks")) || [];
@@ -220,6 +237,7 @@
                 localStorage.setItem("savedBooks", JSON.stringify(books));
             }
 
+            loadSaved();
         }
 
     </script>

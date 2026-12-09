@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kutubxona Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    {% if login_page %}
+
+    <!-- LOGIN -->
+
+    <div class="flex min-h-screen items-center justify-center px-4">
+        <div class="w-full max-w-md rounded-2xl bg-white p-7 shadow-lg">
+
+            <h1 class="text-xl font-extrabold text-blue-600">
+                <a href="{% url 'home' %}">kutubxona.uz</a>
+            </h1>
+            <p class="mb-6 mt-2 text-center text-sm text-slate-500">
+                Admin panel
+            </p>
+
+            {% if login_error %}
+            <div class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                {{ login_error }}
+            </div>
+            {% endif %}
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                <input type="text" name="username" placeholder="Login" required class="w-full rounded-lg border p-3">
+
+                <input type="password" name="password" placeholder="Parol" required
+                    class="w-full rounded-lg border p-3">
+
+                <button type="submit" class="w-full rounded-lg bg-blue-600 p-3 font-bold text-white">
+                    Kirish
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- ADMIN PANEL -->
+
+    <header class="flex items-center justify-between bg-white px-5 py-4 shadow-sm">
+        <h1 class="text-xl font-extrabold text-blue-600">
+            <a href="{% url 'home' %}">kutubxona.uz</a>
+        </h1>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-6">
+
+        <h2 class="text-2xl font-bold">Boshqaruv paneli</h2>
+        <p class="mt-1 text-sm text-slate-500">Kutubxona kitoblarini boshqarish</p>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mt-4 rounded-lg bg-blue-50 p-3 text-blue-700">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            <a href="#book1Modal" class="rounded-2xl bg-white p-5 shadow-sm">
+                <h3 class="font-bold text-blue-600">Book1</h3>
+                <p class="my-3 text-3xl font-bold">{{ book_count }}</p>
+                <span class="rounded-lg bg-blue-600 px-4 py-2 text-white">
+                    Kitoblarni ko‘rish
+                </span>
+            </a>
+
+            <a href="#kitobModal" class="rounded-2xl bg-white p-5 shadow-sm">
+                <h3 class="font-bold text-blue-600">Kitob</h3>
+                <p class="my-3 text-3xl font-bold">{{ kitob_count }}</p>
+                <span class="rounded-lg bg-blue-600 px-4 py-2 text-white">
+                    Kitoblarni ko‘rish
+                </span>
+            </a>
+
+        </div>
+
+        {% if form %}
+        <div class="mt-6 rounded-2xl bg-white p-5 shadow-sm">
+
+            <h2 class="mb-5 text-xl font-bold">{{ form_title }}</h2>
+
+            <form method="post" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white">
+                    Saqlash
+                </button>
+
+                <a href="{% url 'admin_panel' %}" class="rounded-lg bg-slate-100 px-5 py-3">
+                    Bekor qilish
+                </a>
+            </form>
+
+        </div>
+        {% endif %}
+
+    </main>
+
+    <!-- BOOK1 MODAL -->
+
+    <div id="book1Modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/60 p-3 target:flex">
+
+        <div class="m-auto w-full max-w-4xl rounded-2xl bg-white p-5">
+
+            <div class="mb-5 flex justify-between">
+                <h2 class="text-xl font-bold">Book1 kitoblari</h2>
+                <a href="#" class="rounded-lg bg-slate-100 px-4 py-2">Yopish ✕</a>
+            </div>
+
+            <a href="{% url 'admin_add' 'book1' %}"
+                class="mb-4 inline-block rounded-lg bg-blue-600 px-4 py-3 text-white">
+                + Kitob qo‘shish
+            </a>
+
+            {% for book in books %}
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+                <span>{{ book.pk }} — {{ book }}</span>
+
+                <div class="flex gap-2">
+                    <a href="{% url 'admin_edit' 'book1' book.pk %}"
+                        class="rounded-lg bg-blue-50 px-3 py-2 text-blue-600">
+                        Tahrirlash
+                    </a>
+
+                    <form method="post" action="{% url 'admin_delete' 'book1' book.pk %}"
+                        onsubmit="return confirm('Kitobni o‘chirasizmi?')">
+                        {% csrf_token %}
+                        <button class="rounded-lg bg-red-50 px-3 py-2 text-red-600">
+                            O‘chirish
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p>Hozircha kitob yo‘q.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!-- KITOB MODAL -->
+
+    <div id="kitobModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/60 p-3 target:flex">
+
+        <div class="m-auto w-full max-w-4xl rounded-2xl bg-white p-5">
+
+            <div class="mb-5 flex justify-between">
+                <h2 class="text-xl font-bold">Kitob bo‘limi</h2>
+                <a href="#" class="rounded-lg bg-slate-100 px-4 py-2">Yopish ✕</a>
+            </div>
+
+            <a href="{% url 'admin_add' 'kitob' %}"
+                class="mb-4 inline-block rounded-lg bg-blue-600 px-4 py-3 text-white">
+                + Kitob qo‘shish
+            </a>
+
+            {% for item in kitoblar %}
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+                <span>{{ item.pk }} — {{ item }}</span>
+
+                <div class="flex gap-2">
+                    <a href="{% url 'admin_edit' 'kitob' item.pk %}"
+                        class="rounded-lg bg-blue-50 px-3 py-2 text-blue-600">
+                        Tahrirlash
+                    </a>
+
+                    <form method="post" action="{% url 'admin_delete' 'kitob' item.pk %}"
+                        onsubmit="return confirm('Kitobni o‘chirasizmi?')">
+                        {% csrf_token %}
+                        <button class="rounded-lg bg-red-50 px-3 py-2 text-red-600">
+                            O‘chirish
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p>Hozircha kitob yo‘q.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <style>
+        input:not([type="checkbox"]):not([type="file"]),
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dbe3ef;
+            border-radius: 9px;
+        }
+
+        .errorlist {
+            color: red;
+            list-style: none;
+        }
+    </style>
+
+    {% endif %}
+
+</body>
+
+</html>

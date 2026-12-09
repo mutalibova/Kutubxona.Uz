@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -23,7 +24,8 @@
             <path d="M80 15 C100 5, 130 5, 150 15 V60 C130 50, 100 50, 80 60 Z" fill="url(#bookGradSoft)"
               opacity="0.85" />
             <line x1="80" y1="15" x2="80" y2="60" stroke="#ffffff" stroke-width="2.5" />
-          </g> <text x="190" y="55" font-family="Poppins, Arial, sans-serif" font-size="36" font-weight="600"
+          </g>
+          <text x="190" y="55" font-family="Poppins, Arial, sans-serif" font-size="36" font-weight="600"
             fill="orange" letter-spacing="1"> kutubxona<tspan fill="#FDBA74">.uz</tspan> </text>
         </svg>
       </div>
@@ -34,8 +36,6 @@
           Kirish
         </button>
       </a>
-
-
 
     </nav>
 
@@ -115,26 +115,41 @@
     </section>
 
     <section class="px-4 mt-8">
-      
+
       <div class="grid grid-cols-2 gap-4">
+
         {% for book in books %}
-        <a href="{% url 'kitob' book.id %}">
-          <div class="bookCard group bg-white rounded-2xl shadow-md overflow-hidden 
-        transition duration-300 hover:shadow-2xl hover:-translate-y-2 cursor-pointer" data-name="{{ book.nomi|lower }}"
+
+        <a href="{% url 'kitob_detail' book.id %}">
+
+          <div class="bookCard group bg-white rounded-2xl shadow-md overflow-hidden
+        transition duration-300 hover:shadow-2xl hover:-translate-y-2 cursor-pointer"
+            data-name="{{ book.nomi|lower }}"
             data-author="{{ book.yozuvchi|lower }}"
             data-category="{{ book.kategoriya.nomi|default:book.kategoriya|lower }}">
 
             <div class="relative overflow-hidden">
+
               {% if book.ktob %}
               <img src="{{ book.ktob.url }}"
                 class="w-full h-52 object-cover transition duration-500 group-hover:scale-110">
               {% endif %}
 
-              <div class="absolute inset-0 bg-orange-500/0 
+              <!-- YURAKCHA -->
+              <button type="button"
+                onclick="toggleSave(event, '{{ book.nomi|escapejs }}')"
+                data-book="{{ book.nomi|escape }}"
+                class="saveBtn absolute top-2 right-2 z-20 bg-white/90 rounded-full w-10 h-10 flex items-center justify-center text-2xl text-gray-500 shadow-md transition">
+                ♡
+              </button>
+
+              <div class="absolute inset-0 bg-orange-500/0
             group-hover:bg-orange-500/10 transition duration-300"></div>
+
             </div>
 
             <div class="p-4">
+
               <h2 class="text-sm font-semibold text-gray-800 truncate group-hover:text-orange-500 transition">
                 {{ book.nomi }}
               </h2>
@@ -142,81 +157,181 @@
               <p class="text-xs text-gray-500 mb-2 truncate">
                 {{ book.yozuvchi }}
               </p>
-              <div class="flex space-x-1 text-lg">
-                <div class="absolute top-2 right-2">
 
-                  <button onclick="toggleSave(event,'{{ book.nomi }}')" class="text-2xl saveBtn">
-                    ♡
-                  </button>
+              <!-- REYTING -->
+              <div class="flex items-center gap-1 text-lg ratingStars"
+                   data-rating="{{ book.rrating|default:0 }}">
 
-                </div>
-              </div>
+                <span data-star="1" class="text-gray-300">★</span>
+                <span data-star="2" class="text-gray-300">★</span>
+                <span data-star="3" class="text-gray-300">★</span>
+                <span data-star="4" class="text-gray-300">★</span>
+                <span data-star="5" class="text-gray-300">★</span>
 
-              <div class="flex items-center gap-1 text-lg">
-                {% for i in "12345" %}
-                <span class="{% if forloop.counter <= book.rating %}text-orange-400{% else %}text-gray-300{% endif %}">
-                  ★
+                <span class="text-xs text-gray-500 ml-1 ratingNumber">
+                  {{ book.rrating|default:0 }}
                 </span>
-                {% endfor %}
-                <span class="text-xs text-gray-500 ml-1">{{ book.rating }}</span>
+
               </div>
 
             </div>
 
           </div>
+
         </a>
+
         {% endfor %}
+
       </div>
 
     </section>
 
   </div>
 
+
+  <!-- JAVASCRIPT -->
+
   <script>
-    document.querySelectorAll('.rating').forEach(ratingDiv => {
-      const stars = ratingDiv.querySelectorAll('.star');
 
-      stars.forEach(star => {
-        star.addEventListener('click', () => {
-          const value = star.getAttribute('data-value');
+    // SAQLANGAN KITOBLAR
 
-          stars.forEach(s => {
-            if (s.getAttribute('data-value') <= value) {
-              s.classList.remove('text-gray-300');
-              s.classList.add('text-orange-400');
-            } else {
-              s.classList.remove('text-orange-400');
-              s.classList.add('text-gray-300');
-            }
-          });
-        });
+    function toggleSave(event, name) {
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      let books = JSON.parse(localStorage.getItem("savedBooks")) || [];
+
+      if (books.includes(name)) {
+        books = books.filter(book => book !== name);
+      } else {
+        books.push(name);
+      }
+
+      localStorage.setItem("savedBooks", JSON.stringify(books));
+
+      updateSaveButtons();
+
+    }
+
+
+    function updateSaveButtons() {
+
+      let books = JSON.parse(localStorage.getItem("savedBooks")) || [];
+
+      document.querySelectorAll(".saveBtn").forEach(btn => {
+
+        const name = btn.dataset.book;
+
+        if (books.includes(name)) {
+
+          btn.innerHTML = "♥";
+          btn.classList.add("text-red-500");
+          btn.classList.remove("text-gray-500");
+
+        } else {
+
+          btn.innerHTML = "♡";
+          btn.classList.remove("text-red-500");
+          btn.classList.add("text-gray-500");
+
+        }
+
       });
+
+    }
+
+
+    // ADMIN PANELDAN KELGAN REYTINGNI CHIQARISH
+
+    function updateRatings() {
+
+      document.querySelectorAll(".ratingStars").forEach(ratingDiv => {
+
+        let rating = parseFloat(ratingDiv.dataset.rating);
+
+        if (isNaN(rating)) {
+          rating = 0;
+        }
+
+        rating = Math.max(0, Math.min(5, rating));
+
+        const stars = ratingDiv.querySelectorAll("[data-star]");
+
+        stars.forEach(star => {
+
+          const starNumber = parseInt(star.dataset.star);
+
+          if (starNumber <= rating) {
+
+            star.classList.remove("text-gray-300");
+            star.classList.add("text-yellow-400");
+
+          } else {
+
+            star.classList.remove("text-yellow-400");
+            star.classList.add("text-gray-300");
+
+          }
+
+        });
+
+        const ratingNumber = ratingDiv.querySelector(".ratingNumber");
+
+        if (ratingNumber) {
+          ratingNumber.textContent = rating;
+        }
+
+      });
+
+    }
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+      updateSaveButtons();
+      updateRatings();
+
     });
+
   </script>
+
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
   <script>
+
     const swiper = new Swiper(".mySwiper", {
+
       slidesPerView: "auto",
       spaceBetween: 12,
       freeMode: true,
+
     });
+
   </script>
 
+
   <script>
+
     window.addEventListener("DOMContentLoaded", () => {
+
       const btn = document.getElementById("loginBtnTop");
       const nick = localStorage.getItem("nickname");
 
       if (nick) {
         btn.innerText = nick;
       }
+
     });
+
   </script>
 
+
   <!-- SEARCH VA KATEGORIYA -->
+
   <script>
+
     document.addEventListener("DOMContentLoaded", function () {
 
       const searchInput = document.getElementById("bookSearch");
@@ -248,6 +363,7 @@
             matchesSearch && matchesCategory ? "" : "none";
 
         });
+
       }
 
       searchInput.addEventListener("input", filterBooks);
@@ -255,9 +371,11 @@
       searchBtn.addEventListener("click", filterBooks);
 
       searchInput.addEventListener("keydown", function (e) {
+
         if (e.key === "Enter") {
           filterBooks();
         }
+
       });
 
       categoryBtns.forEach(btn => {
@@ -273,13 +391,17 @@
           }
 
           categoryBtns.forEach(button => {
+
             button.classList.remove("bg-orange-500", "text-white");
             button.classList.add("bg-orange-100", "text-orange-700");
+
           });
 
           if (selectedCategory !== "") {
+
             this.classList.remove("bg-orange-100", "text-orange-700");
             this.classList.add("bg-orange-500", "text-white");
+
           }
 
           filterBooks();
@@ -289,6 +411,7 @@
       });
 
     });
+
   </script>
 
 </body>

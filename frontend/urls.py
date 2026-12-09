@@ -1,7 +1,5 @@
-from django.urls import path, include
-from django.contrib import admin
-from django.conf import settings
-from django.conf.urls.static import static
+
+from django.urls import path
 from . import views
 
 urlpatterns = [
@@ -14,10 +12,15 @@ urlpatterns = [
     path('mutolaa/', views.mutolaa, name='mutolaa'),
     path('market/', views.market, name='market'),
     path('davra/', views.davra, name='davra'),
-    path('kitob/<int:id>/', views.kitob_detail, name='kitob'),
-    path('pdf/<int:id>/', views.pdf_view, name='pdf'),
 
-]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path('kitob/<int:id>/', views.kitob_detail, name='kitob_detail'),
+    path('pdf/<int:id>/', views.pdf_view, name='pdf_view'),
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path('admin-panel/', views.admin_panel, name='admin_panel'),
+
+    path('admin-panel/add/<str:kind>/', views.admin_add, name='admin_add'),
+
+    path('admin-panel/edit/<str:kind>/<int:pk>/', views.admin_edit, name='admin_edit'),
+
+    path('admin-panel/delete/<str:kind>/<int:pk>/', views.admin_delete, name='admin_delete'),
+]
